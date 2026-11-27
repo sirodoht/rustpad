@@ -96,9 +96,40 @@ pub fn server(config: ServerConfig) -> BoxedFilter<(impl Reply,)> {
         .boxed()
 }
 
-/// Construct routes for static files from React.
+#[cfg(debug_assertions)]
 fn frontend() -> BoxedFilter<(impl Reply,)> {
     warp::fs::dir("dist").boxed()
+}
+
+#[cfg(not(debug_assertions))]
+fn frontend() -> BoxedFilter<(impl Reply,)> {
+    use warp::http::{header, Method, Response};
+    use warp::path::Tail;
+
+    static DIST: include_dir::Dir<'_> = include_dir::include_dir!("$CARGO_MANIFEST_DIR/../dist");
+
+    warp::get()
+        .or(warp::head())
+        .unify()
+        .and(warp::method())
+        .and(warp::path::tail())
+        .and_then(|method: Method, tail: Tail| async move {
+            let path = match tail.as_str() {
+                "" => "index.html",
+                path => path,
+            };
+            let file = DIST.get_file(path).ok_or_else(warp::reject::not_found)?;
+            let bytes = file.contents();
+            let mime = mime_guess::from_path(path).first_or_octet_stream();
+            Ok::<_, Rejection>(
+                Response::builder()
+                    .header(header::CONTENT_TYPE, mime.as_ref())
+                    .header(header::CONTENT_LENGTH, bytes.len())
+                    .body(if method == Method::HEAD { &[] } else { bytes })
+                    .unwrap(),
+            )
+        })
+        .boxed()
 }
 
 /// Construct backend routes, including WebSocket handlers.

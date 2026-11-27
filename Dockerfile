@@ -1,10 +1,3 @@
-FROM rust:alpine AS backend
-WORKDIR /home/rust/src
-RUN apk --no-cache add musl-dev openssl-dev
-COPY . .
-RUN cargo test --release
-RUN cargo build --release
-
 FROM --platform=amd64 rust:alpine AS wasm
 WORKDIR /home/rust/src
 RUN apk --no-cache add curl musl-dev
@@ -23,8 +16,15 @@ ENV VITE_SHA=${GITHUB_SHA}
 RUN npm run check
 RUN npm run build
 
-FROM scratch
+FROM rust:alpine AS backend
+WORKDIR /home/rust/src
+RUN apk --no-cache add musl-dev openssl-dev
+COPY . .
 COPY --from=frontend /usr/src/app/dist dist
+RUN cargo test --release
+RUN cargo build --release
+
+FROM scratch
 COPY --from=backend /home/rust/src/target/release/rustpad-server .
 USER 1000:1000
 CMD [ "./rustpad-server" ]

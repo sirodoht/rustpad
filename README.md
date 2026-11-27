@@ -6,8 +6,8 @@
 
 **Rustpad** is an _efficient_ and _minimal_ open-source collaborative text
 editor based on the operational transformation algorithm. It lets users
-collaborate in real time while writing code in their browser. Rustpad is
-completely self-hosted and fits in a tiny Docker image, no database required.
+collaborate in real time while writing code in their browser. Rustpad can be
+self-hosted as a single executable with optional SQLite persistence.
 
 <p align="center">
 <a href="https://rustpad.io/">
@@ -88,15 +88,49 @@ following environment variables on startup:
   expire. (When deploying a Docker container, this should point to the path of a
   mounted volume.)
 - `PORT`: Which local port to listen for HTTP connections on (defaults to 3030).
+- `BIND_ADDR`: IP address to listen on (defaults to `0.0.0.0`).
 - `RUST_LOG`: Directives that control application logging, see the
   [env_logger](https://docs.rs/env_logger/#enabling-logging) docs for more
   information.
 
 ## Deployment
 
-Rustpad is distributed as a single 6 MB Docker image, which is built
-automatically from the `Dockerfile` in this repository. You can pull the latest
-version of this image from Docker Hub. It has multi-platform support for
+### Standalone binary
+
+From the repository root, build the browser assets:
+
+```sh
+wasm-pack build rustpad-wasm -- --locked
+npm ci
+npm run check
+npm run build
+```
+
+Then compile the server for the platform where it will run.
+
+**For the current platform**, run:
+
+```sh
+cargo build --locked --release -p rustpad-server
+```
+
+The executable is `target/release/rustpad-server`.
+
+**For x86-64 Linux from macOS**, install Zig and `cargo-zigbuild`, then run:
+
+```sh
+rustup target add x86_64-unknown-linux-musl
+cargo zigbuild --locked --release -p rustpad-server --target x86_64-unknown-linux-musl
+```
+
+The resulting executable is `target/x86_64-unknown-linux-musl/release/rustpad-server`.
+
+Copy the executable to the deployment host and run it from any directory.
+It contains the editor, language workers, and WebAssembly.
+
+### Container image
+
+Upstream also distributes an image on Docker Hub with support for
 `linux/amd64` and `linux/arm64`.
 
 ```
