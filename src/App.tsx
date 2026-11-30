@@ -202,7 +202,10 @@ function App() {
                 automaticLayout: true,
                 fontSize: 13,
               }}
-              onMount={(editor) => setEditor(editor)}
+              onMount={(editor) => {
+                setEditor(editor);
+                editor.focus();
+              }}
             />
           </Box>
         </Flex>
