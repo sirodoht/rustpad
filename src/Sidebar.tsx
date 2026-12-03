@@ -29,7 +29,6 @@ export type SidebarProps = {
   users: Record<number, UserInfo>;
   onDarkModeChange: () => void;
   onLanguageChange: (language: string) => void;
-  onLoadSample: () => void;
   onChangeName: (name: string) => void;
   onChangeColor: () => void;
 };
@@ -43,7 +42,6 @@ function Sidebar({
   users,
   onDarkModeChange,
   onLanguageChange,
-  onLoadSample,
   onChangeName,
   onChangeColor,
 }: SidebarProps) {
@@ -151,19 +149,22 @@ function Sidebar({
         browser while seeing your changes in real time.
       </Text>
       <Text fontSize="sm" mb={1.5}>
-        Built using Rust and TypeScript. See the{" "}
+        Built using Rust and TypeScript. This is a fork of the{" "}
         <Link
           color="blue.600"
           fontWeight="semibold"
           href="https://github.com/ekzhang/rustpad"
           isExternal
         >
-          GitHub repository
-        </Link>{" "}
-        for details.
+          original Rustpad project
+        </Link>.
       </Text>
 
       <Button
+        as="a"
+        href="https://github.com/sirodoht/rustpad"
+        target="_blank"
+        rel="noopener noreferrer"
         size="sm"
         colorScheme={darkMode ? "whiteAlpha" : "blackAlpha"}
         borderColor={darkMode ? "purple.400" : "purple.600"}
@@ -171,7 +172,6 @@ function Sidebar({
         variant="outline"
         leftIcon={<VscRepo />}
         mt={1}
-        onClick={onLoadSample}
       >
         Read the code
       </Button>
