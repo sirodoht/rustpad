@@ -51,6 +51,10 @@ function App() {
   const [readCodeConfirmOpen, setReadCodeConfirmOpen] = useState(false);
 
   useEffect(() => {
+    document.title = id ? `#${id}` : "Rustpad";
+  }, [id]);
+
+  useEffect(() => {
     if (editor?.getModel()) {
       const model = editor.getModel()!;
       model.setValue("");
