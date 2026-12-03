@@ -3,22 +3,31 @@ import {
   Container,
   Flex,
   Heading,
+  IconButton,
   Input,
   InputGroup,
   InputRightElement,
   Link,
   Select,
   Stack,
-  Switch,
   Text,
   useToast,
 } from "@chakra-ui/react";
+import { FiMonitor, FiMoon, FiSun } from "react-icons/fi";
 import { VscRepo } from "react-icons/vsc";
 
 import ConnectionStatus from "./ConnectionStatus";
 import User from "./User";
 import languages from "./languages.json";
 import type { UserInfo } from "./rustpad";
+
+const themeOptions = {
+  light: { icon: FiSun, next: "dark" },
+  dark: { icon: FiMoon, next: "system" },
+  system: { icon: FiMonitor, next: "light" },
+} as const;
+
+export type ThemeMode = keyof typeof themeOptions;
 
 export type SidebarProps = {
   documentId: string;
@@ -27,7 +36,8 @@ export type SidebarProps = {
   language: string;
   currentUser: UserInfo;
   users: Record<number, UserInfo>;
-  onDarkModeChange: () => void;
+  themeMode: ThemeMode;
+  onThemeChange: (mode: ThemeMode) => void;
   onLanguageChange: (language: string) => void;
   onChangeName: (name: string) => void;
   onChangeColor: () => void;
@@ -40,12 +50,15 @@ function Sidebar({
   language,
   currentUser,
   users,
-  onDarkModeChange,
+  themeMode,
+  onThemeChange,
   onLanguageChange,
   onChangeName,
   onChangeColor,
 }: SidebarProps) {
   const toast = useToast();
+  const { icon: ModeIcon, next } = themeOptions[themeMode];
+  const modeLabel = `Current mode: ${themeMode}. Switch to ${next} mode.`;
 
   // For sharing the document by link to others.
   const documentUrl = `${window.location.origin}/#${documentId}`;
@@ -71,11 +84,18 @@ function Sidebar({
       lineHeight={1.4}
       py={4}
     >
-      <ConnectionStatus darkMode={darkMode} connection={connection} />
-
-      <Flex justifyContent="space-between" mt={4} mb={1.5} w="full">
-        <Heading size="sm">Dark Mode</Heading>
-        <Switch isChecked={darkMode} onChange={onDarkModeChange} />
+      <Flex align="center" justifyContent="space-between" gap={1}>
+        <ConnectionStatus darkMode={darkMode} connection={connection} />
+        <IconButton
+          aria-label={modeLabel}
+          title={modeLabel}
+          icon={<ModeIcon size={16} />}
+          size="sm"
+          variant="ghost"
+          color="inherit"
+          _hover={{ bg: darkMode ? "#464647" : "gray.200" }}
+          onClick={() => onThemeChange(next)}
+        />
       </Flex>
 
       <Heading mt={4} mb={1.5} size="sm">
@@ -157,7 +177,8 @@ function Sidebar({
           isExternal
         >
           original Rustpad project
-        </Link>.
+        </Link>
+        .
       </Text>
 
       <Button

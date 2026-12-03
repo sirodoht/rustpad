@@ -1,4 +1,12 @@
-import { Box, Flex, HStack, Icon, Text, useToast } from "@chakra-ui/react";
+import {
+  Box,
+  Flex,
+  HStack,
+  Icon,
+  Text,
+  useMediaQuery,
+  useToast,
+} from "@chakra-ui/react";
 import Editor from "@monaco-editor/react";
 import { editor } from "monaco-editor/esm/vs/editor/editor.api";
 import { useEffect, useRef, useState } from "react";
@@ -6,7 +14,7 @@ import { VscChevronRight, VscFolderOpened, VscGist } from "react-icons/vsc";
 import useLocalStorageState from "use-local-storage-state";
 
 import Footer from "./Footer";
-import Sidebar from "./Sidebar";
+import Sidebar, { type ThemeMode } from "./Sidebar";
 import animals from "./animals.json";
 import languages from "./languages.json";
 import Rustpad, { UserInfo } from "./rustpad";
@@ -40,9 +48,21 @@ function App() {
     defaultValue: generateHue,
   });
   const [editor, setEditor] = useState<editor.IStandaloneCodeEditor>();
-  const [darkMode, setDarkMode] = useLocalStorageState("darkMode", {
-    defaultValue: false,
+  // Older versions stored the user's choice as a boolean under this key.
+  const [storedTheme, setThemeMode] = useLocalStorageState<ThemeMode | boolean>(
+    "darkMode",
+    { defaultValue: "system" },
+  );
+  const themeMode =
+    storedTheme === true || storedTheme === "dark"
+      ? "dark"
+      : storedTheme === false || storedTheme === "light"
+        ? "light"
+        : "system";
+  const [systemDark] = useMediaQuery("(prefers-color-scheme: dark)", {
+    ssr: false,
   });
+  const darkMode = themeMode === "system" ? systemDark : themeMode === "dark";
   const rustpad = useRef<Rustpad>();
   const id = useHash();
 
@@ -110,10 +130,6 @@ function App() {
     }
   }
 
-  function handleDarkModeChange() {
-    setDarkMode(!darkMode);
-  }
-
   return (
     <Flex
       direction="column"
@@ -140,7 +156,8 @@ function App() {
           language={language}
           currentUser={{ name, hue }}
           users={users}
-          onDarkModeChange={handleDarkModeChange}
+          themeMode={themeMode}
+          onThemeChange={setThemeMode}
           onLanguageChange={handleLanguageChange}
           onChangeName={(name) => name.length > 0 && setName(name)}
           onChangeColor={() => setHue(generateHue())}
